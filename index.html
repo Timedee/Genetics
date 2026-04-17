@@ -1,0 +1,1271 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>BioMaster — Animal Structures & Functions</title>
+<link href="https://fonts.googleapis.com/css2?family=Space+Mono:wght@400;700&family=Syne:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0a0e1a;
+    --surface: #111827;
+    --card: #1a2235;
+    --border: #2a3a55;
+    --accent1: #00e5ff;
+    --accent2: #ff6b35;
+    --accent3: #a855f7;
+    --accent4: #22c55e;
+    --text: #e2e8f0;
+    --muted: #64748b;
+    --correct: #22c55e;
+    --wrong: #ef4444;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'Syne', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* BG GRID */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image:
+      linear-gradient(rgba(0,229,255,0.03) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(0,229,255,0.03) 1px, transparent 1px);
+    background-size: 40px 40px;
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  .app { position: relative; z-index: 1; max-width: 960px; margin: 0 auto; padding: 16px; }
+
+  /* HEADER */
+  header {
+    text-align: center;
+    padding: 28px 0 20px;
+  }
+  header .badge {
+    display: inline-block;
+    background: linear-gradient(135deg, var(--accent1), var(--accent3));
+    color: #000;
+    font-family: 'Space Mono', monospace;
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 3px;
+    padding: 4px 12px;
+    border-radius: 20px;
+    margin-bottom: 10px;
+  }
+  header h1 {
+    font-size: clamp(28px, 6vw, 48px);
+    font-weight: 800;
+    background: linear-gradient(135deg, var(--accent1) 0%, #fff 50%, var(--accent3) 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    line-height: 1.1;
+  }
+  header p {
+    color: var(--muted);
+    font-size: 13px;
+    margin-top: 6px;
+    font-family: 'Space Mono', monospace;
+  }
+
+  /* TABS */
+  .tabs {
+    display: flex;
+    gap: 4px;
+    background: var(--surface);
+    border-radius: 12px;
+    padding: 4px;
+    margin-bottom: 20px;
+    border: 1px solid var(--border);
+    overflow-x: auto;
+    flex-wrap: nowrap;
+    scrollbar-width: none;
+  }
+  .tabs::-webkit-scrollbar { display: none; }
+  .tab-btn {
+    flex: 1;
+    min-width: 80px;
+    padding: 10px 6px;
+    border: none;
+    background: transparent;
+    color: var(--muted);
+    font-family: 'Syne', sans-serif;
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 0.5px;
+    border-radius: 8px;
+    cursor: pointer;
+    transition: all 0.2s;
+    white-space: nowrap;
+  }
+  .tab-btn.active {
+    background: linear-gradient(135deg, var(--accent1), var(--accent3));
+    color: #000;
+  }
+  .tab-btn:hover:not(.active) { color: var(--text); background: var(--card); }
+
+  /* PANELS */
+  .panel { display: none; animation: fadeIn 0.3s ease; }
+  .panel.active { display: block; }
+  @keyframes fadeIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+
+  /* SECTION CARDS */
+  .section-header {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin: 18px 0 10px;
+  }
+  .section-dot {
+    width: 8px; height: 8px;
+    border-radius: 50%;
+    flex-shrink: 0;
+  }
+  .section-header h2 {
+    font-size: 14px;
+    font-weight: 700;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+
+  .card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 16px;
+    margin-bottom: 10px;
+  }
+  .card h3 {
+    font-size: 15px;
+    font-weight: 700;
+    color: var(--accent1);
+    margin-bottom: 8px;
+  }
+  .card p, .card li {
+    font-size: 13px;
+    line-height: 1.65;
+    color: var(--text);
+  }
+  .card ul { padding-left: 18px; }
+  .card li { margin-bottom: 4px; }
+  .card .tag {
+    display: inline-block;
+    background: rgba(0,229,255,0.1);
+    color: var(--accent1);
+    font-size: 11px;
+    font-weight: 700;
+    padding: 2px 8px;
+    border-radius: 4px;
+    margin-bottom: 8px;
+    font-family: 'Space Mono', monospace;
+  }
+  .card .tag.orange { background: rgba(255,107,53,0.1); color: var(--accent2); }
+  .card .tag.purple { background: rgba(168,85,247,0.1); color: var(--accent3); }
+  .card .tag.green { background: rgba(34,197,94,0.1); color: var(--accent4); }
+
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 12px;
+    margin-top: 8px;
+  }
+  th {
+    background: rgba(0,229,255,0.08);
+    color: var(--accent1);
+    padding: 8px 10px;
+    text-align: left;
+    font-weight: 700;
+    font-size: 11px;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    border: 1px solid var(--border);
+  }
+  td {
+    padding: 8px 10px;
+    border: 1px solid var(--border);
+    vertical-align: top;
+    line-height: 1.5;
+  }
+  tr:nth-child(even) td { background: rgba(255,255,255,0.02); }
+
+  /* FLASHCARDS */
+  .fc-controls {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 14px;
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+  .fc-info { font-family: 'Space Mono', monospace; font-size: 12px; color: var(--muted); }
+  .fc-progress {
+    height: 4px;
+    background: var(--border);
+    border-radius: 2px;
+    margin-bottom: 18px;
+    overflow: hidden;
+  }
+  .fc-progress-fill {
+    height: 100%;
+    background: linear-gradient(90deg, var(--accent1), var(--accent3));
+    border-radius: 2px;
+    transition: width 0.4s ease;
+  }
+  .fc-category-filter {
+    display: flex;
+    gap: 6px;
+    flex-wrap: wrap;
+    margin-bottom: 14px;
+  }
+  .fc-cat-btn {
+    padding: 5px 12px;
+    border-radius: 20px;
+    border: 1px solid var(--border);
+    background: transparent;
+    color: var(--muted);
+    font-size: 11px;
+    font-weight: 700;
+    cursor: pointer;
+    font-family: 'Syne', sans-serif;
+    transition: all 0.2s;
+  }
+  .fc-cat-btn.active { background: var(--accent1); color: #000; border-color: var(--accent1); }
+
+  .flashcard-wrapper {
+    perspective: 1000px;
+    height: 240px;
+    margin-bottom: 18px;
+    cursor: pointer;
+  }
+  .flashcard {
+    width: 100%;
+    height: 100%;
+    position: relative;
+    transform-style: preserve-3d;
+    transition: transform 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+    border-radius: 16px;
+  }
+  .flashcard.flipped { transform: rotateY(180deg); }
+  .fc-face {
+    position: absolute;
+    inset: 0;
+    border-radius: 16px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 24px;
+    text-align: center;
+    backface-visibility: hidden;
+  }
+  .fc-front {
+    background: linear-gradient(135deg, #1a2235, #1e2d42);
+    border: 1px solid var(--border);
+  }
+  .fc-front::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: 16px;
+    background: linear-gradient(135deg, rgba(0,229,255,0.05), transparent 60%);
+  }
+  .fc-back {
+    background: linear-gradient(135deg, #1a2a1a, #1a2a35);
+    border: 1px solid rgba(34,197,94,0.3);
+    transform: rotateY(180deg);
+  }
+  .fc-face .category-label {
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-bottom: 12px;
+    font-family: 'Space Mono', monospace;
+  }
+  .fc-face .question-text {
+    font-size: 16px;
+    font-weight: 700;
+    line-height: 1.4;
+  }
+  .fc-face .answer-text {
+    font-size: 14px;
+    line-height: 1.55;
+    color: var(--text);
+  }
+  .fc-face .tap-hint {
+    position: absolute;
+    bottom: 14px;
+    font-size: 10px;
+    color: var(--muted);
+    font-family: 'Space Mono', monospace;
+  }
+
+  .fc-nav {
+    display: flex;
+    gap: 10px;
+    justify-content: center;
+    flex-wrap: wrap;
+  }
+  .btn {
+    padding: 10px 20px;
+    border: none;
+    border-radius: 8px;
+    font-family: 'Syne', sans-serif;
+    font-weight: 700;
+    font-size: 13px;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+  .btn-primary { background: linear-gradient(135deg, var(--accent1), var(--accent3)); color: #000; }
+  .btn-secondary { background: var(--card); color: var(--text); border: 1px solid var(--border); }
+  .btn-success { background: var(--correct); color: #000; }
+  .btn-danger { background: var(--wrong); color: #fff; }
+  .btn:hover { transform: translateY(-1px); opacity: 0.9; }
+
+  /* QUIZ */
+  .quiz-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 14px;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .quiz-score { font-family: 'Space Mono', monospace; font-size: 13px; color: var(--accent1); }
+  .quiz-timer { font-family: 'Space Mono', monospace; font-size: 13px; color: var(--accent2); }
+
+  .question-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 20px;
+    margin-bottom: 14px;
+  }
+  .question-card .q-num {
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 2px;
+    color: var(--muted);
+    font-family: 'Space Mono', monospace;
+    margin-bottom: 8px;
+  }
+  .question-card .q-text {
+    font-size: 15px;
+    font-weight: 600;
+    line-height: 1.5;
+    margin-bottom: 16px;
+  }
+  .option-btn {
+    display: block;
+    width: 100%;
+    text-align: left;
+    padding: 12px 16px;
+    margin-bottom: 8px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    color: var(--text);
+    font-family: 'Syne', sans-serif;
+    font-size: 13px;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+  .option-btn:hover:not(:disabled) { border-color: var(--accent1); color: var(--accent1); }
+  .option-btn.correct { background: rgba(34,197,94,0.15); border-color: var(--correct); color: var(--correct); }
+  .option-btn.wrong { background: rgba(239,68,68,0.15); border-color: var(--wrong); color: var(--wrong); }
+  .option-btn:disabled { cursor: default; }
+
+  .explanation {
+    background: rgba(0,229,255,0.05);
+    border-left: 3px solid var(--accent1);
+    border-radius: 0 8px 8px 0;
+    padding: 12px 14px;
+    font-size: 13px;
+    line-height: 1.6;
+    margin-top: 10px;
+    display: none;
+  }
+  .explanation.show { display: block; }
+
+  /* RESULTS */
+  .results-card {
+    background: var(--card);
+    border: 2px solid var(--accent1);
+    border-radius: 16px;
+    padding: 28px;
+    text-align: center;
+    margin: 20px 0;
+  }
+  .results-card .big-score {
+    font-size: 64px;
+    font-weight: 800;
+    background: linear-gradient(135deg, var(--accent1), var(--accent3));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    line-height: 1;
+  }
+  .results-card .sub-text { color: var(--muted); font-size: 13px; margin-top: 6px; font-family: 'Space Mono', monospace; }
+  .missed-list { margin-top: 14px; text-align: left; }
+  .missed-item {
+    background: rgba(239,68,68,0.08);
+    border: 1px solid rgba(239,68,68,0.2);
+    border-radius: 8px;
+    padding: 10px 14px;
+    margin-bottom: 6px;
+    font-size: 12px;
+  }
+  .missed-item strong { color: var(--wrong); display: block; margin-bottom: 4px; }
+
+  /* CHEAT SHEET */
+  .cheat-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+  }
+  @media (max-width: 600px) { .cheat-grid { grid-template-columns: 1fr; } }
+
+  .cheat-item {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 12px 14px;
+  }
+  .cheat-item .term {
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--accent1);
+    margin-bottom: 4px;
+  }
+  .cheat-item .def {
+    font-size: 12px;
+    color: var(--text);
+    line-height: 1.5;
+  }
+
+  /* SCROLLBAR */
+  ::-webkit-scrollbar { width: 5px; height: 5px; }
+  ::-webkit-scrollbar-track { background: var(--bg); }
+  ::-webkit-scrollbar-thumb { background: var(--border); border-radius: 3px; }
+
+  .highlight { color: var(--accent1); font-weight: 700; }
+  .highlight-o { color: var(--accent2); font-weight: 700; }
+  .highlight-p { color: var(--accent3); font-weight: 700; }
+  .highlight-g { color: var(--accent4); font-weight: 700; }
+</style>
+</head>
+<body>
+<div class="app">
+  <header>
+    <div class="badge">SBI3U · UNIT 4 · GRADE 11</div>
+    <h1>BioMaster</h1>
+    <p>Animal Structures &amp; Functions — Digestive, Respiratory &amp; Macromolecules</p>
+  </header>
+
+  <nav class="tabs">
+    <button class="tab-btn active" onclick="showTab('study')">📖 Study</button>
+    <button class="tab-btn" onclick="showTab('flash')">🃏 Flashcards</button>
+    <button class="tab-btn" onclick="showTab('quiz')">🧠 Practice Quiz</button>
+    <button class="tab-btn" onclick="showTab('cheat')">⚡ Cheat Sheet</button>
+  </nav>
+
+  <!-- ======== STUDY TAB ======== -->
+  <div id="panel-study" class="panel active">
+
+    <div class="section-header">
+      <div class="section-dot" style="background:var(--accent1)"></div>
+      <h2>Biological Macromolecules</h2>
+    </div>
+
+    <div class="card">
+      <span class="tag">OVERVIEW</span>
+      <h3>The 4 Major Macromolecules</h3>
+      <p>Large organic molecules with many carbon atoms and functional groups. All are essential for life.</p>
+      <table>
+        <tr><th>Macromolecule</th><th>Monomer (building block)</th><th>Key Functions</th></tr>
+        <tr><td class="highlight">Carbohydrates</td><td>Monosaccharides (simple sugars)</td><td>Energy source for cells; structural material in plant cell walls (cellulose)</td></tr>
+        <tr><td class="highlight-o">Lipids (Fats)</td><td>Glycerol + 3 fatty acids</td><td>Energy storage (2× energy of carbs), structural component of cell membranes</td></tr>
+        <tr><td class="highlight-p">Proteins</td><td>Amino acids (20 types; 8 essential)</td><td>Structure, enzymes, hormones, transport, muscle contraction, immune function</td></tr>
+        <tr><td class="highlight-g">Nucleic Acids</td><td>Nucleotides (sugar + phosphate + nitrogenous base)</td><td>Genetic material; regulate cell activity (DNA & RNA)</td></tr>
+      </table>
+    </div>
+
+    <div class="card">
+      <span class="tag">CARBOHYDRATES</span>
+      <h3>Carbohydrates — "C:H:O in 1:2:1 ratio"</h3>
+      <ul>
+        <li><strong>Monosaccharides</strong> — simplest sugars (glucose, fructose, galactose). Glucose is the primary cellular fuel.</li>
+        <li><strong>Disaccharides</strong> — two monosaccharides joined (sucrose = glucose + fructose; lactose = glucose + galactose)</li>
+        <li><strong>Polysaccharides</strong> — many monosaccharides linked:
+          <ul>
+            <li><em>Starch</em> — energy storage in plants</li>
+            <li><em>Glycogen</em> — energy storage in animals (liver & muscle)</li>
+            <li><em>Cellulose</em> — structural in plant cell walls (indigestible by humans)</li>
+          </ul>
+        </li>
+        <li>Digestion: begins in <strong>mouth</strong> (salivary amylase → maltose), continues in <strong>small intestine</strong> (pancreatic amylase, maltase, sucrase, lactase)</li>
+      </ul>
+    </div>
+
+    <div class="card">
+      <span class="tag orange">LIPIDS / FATS</span>
+      <h3>Lipids — Energy Storage &amp; Membranes</h3>
+      <ul>
+        <li>Fats store <strong>twice the energy</strong> of carbohydrates per gram</li>
+        <li>Broken down into <strong>glycerol + 3 fatty acids</strong> (triglycerides)</li>
+        <li><strong>Saturated fats</strong> — solid at room temp, from animal sources; associated with cardiovascular disease (deposits in artery walls)</li>
+        <li><strong>Unsaturated fats</strong> — liquid at room temp, from plant/fish sources; healthier</li>
+        <li>Fat digestion begins in the <strong>small intestine</strong> (duodenum); <strong>bile</strong> (produced by liver, stored in gallbladder) emulsifies fat into small droplets</li>
+        <li>Absorbed via the <strong>lymphatic system</strong> (lacteals in villi), then bloodstream</li>
+      </ul>
+    </div>
+
+    <div class="card">
+      <span class="tag purple">PROTEINS</span>
+      <h3>Proteins — The Most Diverse Molecules</h3>
+      <ul>
+        <li>Made of <strong>amino acids</strong> joined by <strong>peptide bonds</strong> → polypeptides → proteins (3D shape)</li>
+        <li>There are <strong>20 amino acids</strong> total; <strong>8 are essential</strong> (must come from food)</li>
+        <li>Protein function depends entirely on its <strong>3D shape</strong></li>
+        <li><strong>Denaturation</strong> = change in shape due to heat, pH, chemicals → protein no longer functional</li>
+        <li>Protein digestion: begins in <strong>stomach</strong> (pepsin + HCl), continues in small intestine (trypsin, chymotrypsin from pancreas)</li>
+        <li><strong>Jobs of proteins:</strong> enzymes, antibodies, hormones (insulin), structural (collagen), muscle contraction (actin/myosin), transport (hemoglobin)</li>
+      </ul>
+    </div>
+
+    <div class="card">
+      <span class="tag green">NUCLEIC ACIDS</span>
+      <h3>DNA &amp; RNA — Genetic Blueprints</h3>
+      <ul>
+        <li>Two types: <strong>DNA</strong> (double-stranded helix) and <strong>RNA</strong> (single strand)</li>
+        <li>Made of <strong>nucleotides</strong>: phosphate (P) + sugar (S) + nitrogenous base</li>
+        <li>DNA base pairs: <strong>A–T, G–C</strong> (held by hydrogen bonds)</li>
+        <li>RNA uses <strong>Uracil (U)</strong> instead of Thymine; bases not paired</li>
+        <li><strong>mRNA</strong> carries genetic info from nucleus to ribosomes where proteins are made</li>
+        <li><strong>3 base pairs</strong> (a codon) code for 1 amino acid; 30,000–36,000 genes in human genome; >3 billion base pairs</li>
+      </ul>
+    </div>
+
+    <div class="section-header">
+      <div class="section-dot" style="background:var(--accent2)"></div>
+      <h2>The Digestive System</h2>
+    </div>
+
+    <div class="card">
+      <span class="tag orange">OVERVIEW</span>
+      <h3>What is Digestion?</h3>
+      <p>Digestion = breaking down large food molecules into small molecules that can be absorbed into the bloodstream. There are two types:</p>
+      <ul>
+        <li><strong>Mechanical digestion</strong> — physical breakdown (chewing, churning in stomach, peristalsis)</li>
+        <li><strong>Chemical digestion</strong> — enzyme-based breakdown of macromolecules</li>
+      </ul>
+      <p style="margin-top:8px">Food journey: <span class="highlight">Mouth → Esophagus → Stomach → Small Intestine → Large Intestine → Rectum → Anus</span></p>
+    </div>
+
+    <div class="card">
+      <span class="tag orange">STRUCTURES</span>
+      <h3>Digestive Tract — Structure by Structure</h3>
+      <table>
+        <tr><th>Structure</th><th>Function / Key Facts</th></tr>
+        <tr><td><strong>Mouth / Teeth</strong></td><td>Mechanical digestion (chewing); salivary amylase begins chemical digestion of carbohydrates; tongue forms bolus</td></tr>
+        <tr><td><strong>Salivary Glands</strong></td><td>Produce saliva containing salivary amylase (breaks starch → maltose) and mucus to lubricate food</td></tr>
+        <tr><td><strong>Esophagus</strong></td><td>Muscular tube ~25 cm; moves bolus via <strong>peristalsis</strong> (wave-like muscle contractions) from mouth to stomach. pH neutral.</td></tr>
+        <tr><td><strong>Stomach</strong></td><td>Churns food into <strong>chyme</strong>; HCl (pH 2) kills bacteria + activates pepsin; <strong>pepsin</strong> begins protein digestion; <strong>gastrin</strong> (hormone) stimulates HCl & pepsin production</td></tr>
+        <tr><td><strong>Small Intestine</strong></td><td>~6–7 m long (herbivores longer). Major site of digestion & absorption. Divided into duodenum (first ~25cm), jejunum, ileum. Lined with <strong>villi & microvilli</strong> to increase surface area enormously.</td></tr>
+        <tr><td><strong>Large Intestine</strong></td><td>Absorbs water & minerals; compacts waste into feces. Sections: cecum → ascending → transverse → descending colon → rectum → anus. Bacteria produce vitamins.</td></tr>
+        <tr><td><strong>Appendix</strong></td><td>Attached to cecum; vestigial in humans</td></tr>
+      </table>
+    </div>
+
+    <div class="card">
+      <span class="tag orange">ACCESSORY ORGANS</span>
+      <h3>Liver, Pancreas &amp; Gallbladder</h3>
+      <ul>
+        <li><strong>Liver</strong> — produces <strong>bile</strong> (stored in gallbladder); stores glycogen; detoxifies blood; produces blood proteins</li>
+        <li><strong>Gallbladder</strong> — stores bile; releases it into duodenum to emulsify fats</li>
+        <li><strong>Pancreas</strong> — produces pancreatic juice with <strong>bicarbonate</strong> (neutralizes stomach acid, raises pH to ~7–8) + enzymes:
+          <ul>
+            <li>Pancreatic <strong>amylase</strong> → carbohydrates</li>
+            <li><strong>Trypsin</strong> & <strong>chymotrypsin</strong> → proteins</li>
+            <li><strong>Lipase</strong> → fats</li>
+          </ul>
+        </li>
+        <li>Pancreas also produces hormones: <strong>insulin</strong> (lowers blood glucose) & <strong>glucagon</strong> (raises blood glucose)</li>
+        <li><strong>Enterogastrone</strong> — hormone from small intestine that slows stomach activity</li>
+      </ul>
+    </div>
+
+    <div class="card">
+      <span class="tag orange">DIGESTION OF NUTRIENTS</span>
+      <h3>Where Each Macromolecule is Digested</h3>
+      <table>
+        <tr><th>Nutrient</th><th>Where Digested</th><th>Enzymes Used</th><th>End Products</th></tr>
+        <tr><td>Carbohydrates</td><td>Mouth → Small intestine</td><td>Salivary amylase, pancreatic amylase, maltase/sucrase/lactase</td><td>Glucose</td></tr>
+        <tr><td>Proteins</td><td>Stomach → Small intestine</td><td>Pepsin (stomach), trypsin & chymotrypsin (pancreas)</td><td>Amino acids</td></tr>
+        <tr><td>Fats</td><td>Small intestine (duodenum)</td><td>Lipase (pancreas); bile for emulsification</td><td>Glycerol + fatty acids</td></tr>
+        <tr><td>Plant material (cellulose)</td><td>Not digested by humans</td><td>No human enzyme; bacteria in large intestine may partially break it down</td><td>Fiber — removed as feces</td></tr>
+      </table>
+    </div>
+
+    <div class="card">
+      <span class="tag orange">ABSORPTION</span>
+      <h3>Villi &amp; Nutrient Absorption</h3>
+      <ul>
+        <li>Small intestine is lined with <strong>villi</strong> (finger-like projections) and <strong>microvilli</strong> (brush border) — massively increase surface area for absorption</li>
+        <li>Each villus contains <strong>capillaries</strong> (absorb glucose, amino acids, water-soluble vitamins → bloodstream) and a <strong>lacteal</strong> (absorbs fats → lymphatic system)</li>
+        <li>Glucose & amino acids → portal vein → liver → general circulation</li>
+      </ul>
+    </div>
+
+    <div class="card">
+      <span class="tag orange">pH THROUGH THE SYSTEM</span>
+      <h3>pH Levels Along the Digestive Tract</h3>
+      <table>
+        <tr><th>Location</th><th>pH</th><th>Why / What Maintains It</th></tr>
+        <tr><td>Mouth</td><td>6.5–7.5 (neutral)</td><td>Saliva buffers food</td></tr>
+        <tr><td>Esophagus</td><td>~7 (neutral)</td><td>Mucus lining</td></tr>
+        <tr><td>Stomach</td><td>~1.5–3.5 (very acidic)</td><td>HCl secreted by parietal cells; mucus protects stomach lining</td></tr>
+        <tr><td>Small intestine</td><td>~7–8.5 (slightly alkaline)</td><td>Bicarbonate from pancreas neutralizes chyme</td></tr>
+        <tr><td>Large intestine</td><td>~5–7</td><td>Bacterial fermentation produces acids</td></tr>
+      </table>
+    </div>
+
+    <div class="card">
+      <span class="tag orange">TERMS</span>
+      <h3>Key Digestive Terms</h3>
+      <ul>
+        <li><strong>Bolus</strong> — chewed, moistened ball of food in the mouth/esophagus</li>
+        <li><strong>Chyme</strong> — semi-liquid mixture of food and stomach acid in the stomach/small intestine</li>
+        <li><strong>Feces</strong> — undigested material + bacteria + dead cells; excreted through anus</li>
+        <li><strong>Peristalsis</strong> — rhythmic muscle contractions that move food through the GI tract</li>
+        <li><strong>Sphincter</strong> — ring of muscle that controls passage between organs (e.g., pyloric sphincter between stomach & small intestine)</li>
+        <li><strong>Alimentary canal</strong> — the complete digestive tube from mouth to anus</li>
+      </ul>
+    </div>
+
+    <div class="card">
+      <span class="tag orange">DISORDERS</span>
+      <h3>Digestive System Disorders</h3>
+      <table>
+        <tr><th>Disorder</th><th>Description</th><th>Symptoms</th><th>Cause & Treatment</th></tr>
+        <tr><td><strong>Peptic Ulcer</strong></td><td>Sores in lining of stomach or duodenum</td><td>Burning stomach pain, nausea, bloating</td><td>Caused by H. pylori bacteria or overuse of NSAIDs; treated with antibiotics & acid reducers</td></tr>
+        <tr><td><strong>IBD</strong></td><td>Inflammatory Bowel Disease — chronic inflammation of GI tract</td><td>Diarrhea, abdominal pain, weight loss</td><td>Immune system attacks GI tract; treated with anti-inflammatories</td></tr>
+        <tr><td><strong>Crohn's Disease</strong></td><td>Type of IBD; can affect any part of GI tract, especially ileum</td><td>Severe abdominal pain, diarrhea, fatigue</td><td>Autoimmune; treated with corticosteroids, surgery</td></tr>
+        <tr><td><strong>Ulcerative Colitis</strong></td><td>IBD affecting only the colon and rectum</td><td>Bloody diarrhea, cramping, urgency</td><td>Autoimmune inflammation; treated with aminosalicylates</td></tr>
+        <tr><td><strong>Constipation</strong></td><td>Infrequent, difficult bowel movements</td><td>Hard stools, bloating, discomfort</td><td>Low fiber/fluid intake, inactivity; treated with fiber, hydration, laxatives</td></tr>
+        <tr><td><strong>Hepatitis</strong></td><td>Inflammation of the liver</td><td>Jaundice, fatigue, abdominal pain</td><td>Viral infection (A, B, C) or alcohol; vaccines for A & B; antivirals for C</td></tr>
+        <tr><td><strong>Cirrhosis</strong></td><td>Scarring of liver tissue replacing healthy cells</td><td>Jaundice, fluid buildup, easy bleeding</td><td>Chronic alcohol use or hepatitis; no cure; manage symptoms</td></tr>
+        <tr><td><strong>Diabetes</strong></td><td>Impaired blood glucose regulation (pancreas issue)</td><td>Frequent urination, thirst, blurred vision</td><td>Type 1 (autoimmune, no insulin), Type 2 (insulin resistance), Gestational; treated with insulin therapy, diet</td></tr>
+      </table>
+    </div>
+
+    <div class="card">
+      <span class="tag orange">TECHNOLOGY</span>
+      <h3>Endoscope &amp; Medical Technologies</h3>
+      <ul>
+        <li><strong>Endoscope</strong> — flexible tube with a camera inserted into the GI tract. Allows doctors to visualize, diagnose, and treat disorders without surgery. Examples: removing polyps, biopsy, treating bleeding ulcers, removing stuck objects.</li>
+        <li><strong>X-rays with barium</strong> — barium sulfate (white, opaque) coats GI tract lining for imaging; shows ulcers, blockages</li>
+        <li><strong>CAT scan</strong> (CT scan) — multiple X-ray images combined for 3D cross-section view</li>
+        <li><strong>Nuclear Imaging</strong> — radioactive tracers injected; scan detects abnormal tissue activity</li>
+        <li><strong>NMR / MRI</strong> — magnetic resonance; detailed soft tissue images without radiation</li>
+      </ul>
+    </div>
+
+    <div class="card">
+      <span class="tag orange">DIABETES</span>
+      <h3>3 Types of Diabetes &amp; Insulin Pump</h3>
+      <ul>
+        <li><strong>Type 1</strong> — autoimmune destruction of pancreatic beta cells → no insulin produced; requires daily insulin injections</li>
+        <li><strong>Type 2</strong> — body becomes resistant to insulin; most common; associated with obesity/lifestyle; managed with diet, exercise, oral medications, sometimes insulin</li>
+        <li><strong>Gestational</strong> — occurs during pregnancy due to hormonal insulin resistance; usually resolves after birth</li>
+        <li><strong>Insulin pump</strong> — device worn on body that delivers continuous subcutaneous (under skin) insulin 24/7, mimicking normal pancreatic function. Can also deliver bolus doses before meals. Greatly improves blood sugar control and quality of life for Type 1 diabetics vs. multiple daily injections.</li>
+      </ul>
+    </div>
+
+    <div class="section-header">
+      <div class="section-dot" style="background:var(--accent3)"></div>
+      <h2>The Respiratory System</h2>
+    </div>
+
+    <div class="card">
+      <span class="tag purple">OVERVIEW</span>
+      <h3>Respiration — 3 Processes</h3>
+      <ul>
+        <li><strong>1. Breathing (Ventilation)</strong> — movement of gases between environment and respiratory membrane (lungs in humans)</li>
+        <li><strong>2. Gas Exchange</strong>
+          <ul>
+            <li><em>External respiration</em> — O₂ from atmosphere → blood (at alveoli); CO₂ blood → atmosphere</li>
+            <li><em>Internal respiration</em> — O₂ blood → body cells; CO₂ cells → blood</li>
+          </ul>
+        </li>
+        <li><strong>3. Cellular Respiration</strong> — O₂ + Nutrients → <strong>Energy + CO₂ + H₂O</strong> (occurs in cytoplasm & mitochondria)</li>
+      </ul>
+      <p style="margin-top:8px">Humans are <strong>endotherms</strong> (warm-blooded) with very high oxygen demand.</p>
+    </div>
+
+    <div class="card">
+      <span class="tag purple">STRUCTURES</span>
+      <h3>Respiratory Structures — Top to Bottom</h3>
+      <table>
+        <tr><th>Structure</th><th>Description</th><th>Function</th></tr>
+        <tr><td><strong>Nasal Cavity</strong></td><td>Air-filled cavity lined with mucus & tiny hairs</td><td>Filters, warms, moistens incoming air; traps dust & particles</td></tr>
+        <tr><td><strong>Pharynx</strong></td><td>Back of mouth; where nasal & oral cavities meet</td><td>Passageway for both air and food</td></tr>
+        <tr><td><strong>Epiglottis</strong></td><td>Flap of tissue at top of trachea</td><td>Prevents food from entering trachea; triggers cough reflex if food enters</td></tr>
+        <tr><td><strong>Larynx (voice box)</strong></td><td>Contains 2 elastic vocal cords; protected by Adam's apple (cartilage)</td><td>Sound production — vibration of cords by air; different cord tension = different pitch</td></tr>
+        <tr><td><strong>Trachea (windpipe)</strong></td><td>Tubular, reinforced with C-shaped cartilage rings; lined with ciliated mucus cells</td><td>Carries air between pharynx and bronchi; filters air</td></tr>
+        <tr><td><strong>Bronchi</strong></td><td>Left & right bronchi enter each lung; contain cartilage rings</td><td>Carry air from trachea to lungs; branch into bronchioles</td></tr>
+        <tr><td><strong>Bronchioles</strong></td><td>Smaller branches of bronchi; smooth muscle walls</td><td>Dilation & contraction regulates air resistance</td></tr>
+        <tr><td><strong>Alveoli</strong></td><td>Tiny air sacs (0.1–0.2 mm); ~150 million/lung; surrounded by capillary network; single-cell walls</td><td>Site of actual gas exchange (O₂ ↔ CO₂) by diffusion; surface area = 40× your skin</td></tr>
+        <tr><td><strong>Pleural membrane</strong></td><td>Thin fluid-filled membrane surrounding each lung</td><td>Reduces friction between lungs & chest wall during breathing</td></tr>
+        <tr><td><strong>Diaphragm</strong></td><td>Dome-shaped muscle below lungs</td><td>Primary breathing muscle; flattens on inhale, relaxes on exhale</td></tr>
+        <tr><td><strong>Goblet cells</strong></td><td>Cells lining trachea, bronchi, bronchioles</td><td>Produce mucus to trap bacteria/dust/pollen; cilia sweep it up (bronchiole escalator)</td></tr>
+      </table>
+    </div>
+
+    <div class="card">
+      <span class="tag purple">BREATHING</span>
+      <h3>How We Breathe — Inspiration &amp; Expiration</h3>
+      <ul>
+        <li><strong>Inspiration (Inhaling):</strong>
+          <ul>
+            <li>Diaphragm <strong>contracts</strong> → flattens & moves downward</li>
+            <li>External intercostal muscles contract → rib cage moves <strong>upward & outward</strong></li>
+            <li>Chest cavity volume increases → pressure decreases → air rushes in</li>
+          </ul>
+        </li>
+        <li><strong>Expiration (Exhaling):</strong>
+          <ul>
+            <li>Diaphragm <strong>relaxes</strong> → returns to dome shape → moves upward</li>
+            <li>Intercostal muscles relax → rib cage moves <strong>downward & inward</strong></li>
+            <li>Chest cavity volume decreases → pressure increases → air forced out</li>
+          </ul>
+        </li>
+        <li><strong>Internal intercostal muscles</strong> — contract during extreme exercise to pull rib cage further down</li>
+      </ul>
+    </div>
+
+    <div class="card">
+      <span class="tag purple">DISORDERS</span>
+      <h3>Respiratory System Disorders</h3>
+      <table>
+        <tr><th>Disorder</th><th>Symptoms</th><th>Cause</th><th>Notes</th></tr>
+        <tr><td><strong>Tonsillitis</strong></td><td>Sore throat, swollen tonsils, fever</td><td>Bacterial (strep) or viral infection</td><td>Tonsils = lymph tissue at back of throat; tonsillectomy if recurring</td></tr>
+        <tr><td><strong>Laryngitis</strong></td><td>Hoarse/lost voice, sore throat</td><td>Viral infection, overuse, irritants</td><td>Inflammation of larynx; rest & hydration</td></tr>
+        <tr><td><strong>Pneumonia</strong></td><td>Cough, fever, difficulty breathing, chest pain</td><td>Bacterial, viral, or fungal infection fills alveoli with fluid</td><td>Antibiotics for bacterial; serious in elderly/immunocompromised</td></tr>
+        <tr><td><strong>Bronchitis</strong></td><td>Persistent cough with mucus, chest tightness</td><td>Viral infection or irritants; acute or chronic (smoking)</td><td>Inflammation of bronchi; chronic linked to smoking</td></tr>
+        <tr><td><strong>Asthma</strong></td><td>Wheezing, shortness of breath, chest tightness</td><td>Allergy/irritant triggers → bronchiole inflammation & spasm</td><td>Managed with bronchodilators (inhalers); not curable</td></tr>
+        <tr><td><strong>Emphysema</strong></td><td>Extreme shortness of breath, barrel chest</td><td>Alveoli walls break down → large air spaces, less surface area</td><td>Primarily caused by smoking; irreversible; supplemental O₂</td></tr>
+        <tr><td><strong>Cystic Fibrosis</strong></td><td>Thick mucus in lungs & digestive tract, frequent infections</td><td>Genetic mutation (CFTR gene) → thick, sticky mucus</td><td>Autosomal recessive; chest physiotherapy, enzyme supplements</td></tr>
+        <tr><td><strong>Lung Cancer</strong></td><td>Persistent cough, blood in sputum, weight loss, chest pain</td><td>Mutations in lung cells (carcinogens — cigarette smoke, asbestos)</td><td>Leading cause of cancer death; treatment: surgery, chemo, radiation</td></tr>
+      </table>
+    </div>
+
+    <div class="card">
+      <span class="tag purple">DIAGNOSIS TECH</span>
+      <h3>Technologies for Diagnosing Respiratory Disorders</h3>
+      <ul>
+        <li><strong>CT / CAT Scan</strong> — multiple X-ray images create 3D cross-sectional views; detects tumors, pneumonia, emphysema</li>
+        <li><strong>Spiral CT Scanning</strong> — faster, continuous rotation CT; better for detecting early lung cancer nodules</li>
+        <li><strong>Two-Photon Microscopy</strong> — uses laser light to image living tissue at cellular level; research tool for studying lung tissue</li>
+        <li><strong>Bronchoscopy</strong> — a bronchoscope (flexible tube + camera) inserted through mouth/nose into bronchi; allows direct visualization, biopsy, and removal of blockages</li>
+      </ul>
+    </div>
+
+    <div class="section-header">
+      <div class="section-dot" style="background:var(--accent4)"></div>
+      <h2>Animal Structures &amp; Organ Systems</h2>
+    </div>
+
+    <div class="card">
+      <span class="tag green">ORGANIZATION</span>
+      <h3>Levels of Biological Organization</h3>
+      <ul>
+        <li><strong>Tissues</strong> — groups of similar cells working together (e.g., muscle tissue, epithelial tissue)</li>
+        <li><strong>Organs</strong> — groups of tissues with a specific function (e.g., stomach, lungs, liver)</li>
+        <li><strong>Organ Systems</strong> — groups of organs working together (e.g., digestive system, respiratory system)</li>
+      </ul>
+    </div>
+
+    <div class="card">
+      <span class="tag green">WATER</span>
+      <h3>Roles of Water in the Body</h3>
+      <ul>
+        <li>Universal solvent — dissolves substances for transport in blood</li>
+        <li>Component of blood (plasma), saliva, gastric juice, cytoplasm</li>
+        <li>Temperature regulation (sweating, blood circulation)</li>
+        <li>Lubricant (synovial fluid in joints, pleural fluid in lungs)</li>
+        <li>Chemical reactions (hydrolysis, condensation reactions)</li>
+        <li>Transport medium for nutrients and waste</li>
+      </ul>
+    </div>
+
+    <div class="card">
+      <span class="tag green">DIGESTIVE TRACTS</span>
+      <h3>Digestive Tract Length by Diet Type</h3>
+      <ul>
+        <li><strong>Herbivores</strong> — longest digestive tract; cellulose is difficult to digest; more time needed for fermentation</li>
+        <li><strong>Carnivores</strong> — shortest digestive tract; protein is easier to digest quickly</li>
+        <li><strong>Omnivores (humans)</strong> — intermediate length; can handle both plant and animal material</li>
+        <li>Human small intestine: ~6–7 m; large intestine: ~1.5 m</li>
+      </ul>
+    </div>
+
+  </div><!-- /study panel -->
+
+  <!-- ======== FLASHCARDS TAB ======== -->
+  <div id="panel-flash" class="panel">
+    <div class="fc-category-filter" id="fcCatFilter"></div>
+    <div class="fc-controls">
+      <span class="fc-info" id="fcCounter">Card 1 / 60</span>
+      <div style="display:flex;gap:8px">
+        <button class="btn btn-secondary" onclick="shuffleCards()">🔀 Shuffle</button>
+        <button class="btn btn-secondary" onclick="resetCards()">↺ Reset</button>
+      </div>
+    </div>
+    <div class="fc-progress"><div class="fc-progress-fill" id="fcProgressFill"></div></div>
+    <div class="flashcard-wrapper" onclick="flipCard()">
+      <div class="flashcard" id="flashcard">
+        <div class="fc-face fc-front">
+          <div class="category-label" id="fcCatLabel"></div>
+          <div class="question-text" id="fcQuestion"></div>
+          <div class="tap-hint">tap to reveal answer</div>
+        </div>
+        <div class="fc-face fc-back">
+          <div class="category-label">ANSWER</div>
+          <div class="answer-text" id="fcAnswer"></div>
+          <div class="tap-hint">tap to flip back</div>
+        </div>
+      </div>
+    </div>
+    <div class="fc-nav">
+      <button class="btn btn-danger" onclick="markCard(false)">✗ Still Learning</button>
+      <button class="btn btn-secondary" onclick="prevCard()">← Prev</button>
+      <button class="btn btn-secondary" onclick="nextCard()">Next →</button>
+      <button class="btn btn-success" onclick="markCard(true)">✓ Got It</button>
+    </div>
+    <div id="fcMastered" style="text-align:center;margin-top:14px;font-family:'Space Mono',monospace;font-size:12px;color:var(--accent4)"></div>
+  </div>
+
+  <!-- ======== QUIZ TAB ======== -->
+  <div id="panel-quiz" class="panel">
+    <div id="quiz-start">
+      <div class="card" style="text-align:center;padding:32px">
+        <h3 style="font-size:20px;margin-bottom:10px">Practice Quiz</h3>
+        <p style="color:var(--muted);margin-bottom:20px">50 questions covering all topics. Choose your mode:</p>
+        <div style="display:flex;gap:10px;flex-wrap:wrap;justify-content:center">
+          <button class="btn btn-primary" onclick="startQuiz('all',20)">Quick (20 Q)</button>
+          <button class="btn btn-primary" onclick="startQuiz('all',50)">Full (50 Q)</button>
+          <button class="btn btn-secondary" onclick="startQuiz('macro',15)">Macromolecules</button>
+          <button class="btn btn-secondary" onclick="startQuiz('digest',15)">Digestive System</button>
+          <button class="btn btn-secondary" onclick="startQuiz('resp',15)">Respiratory System</button>
+        </div>
+      </div>
+    </div>
+
+    <div id="quiz-active" style="display:none">
+      <div class="quiz-header">
+        <div class="quiz-score" id="quizScore">Score: 0/0</div>
+        <div style="font-family:'Space Mono',monospace;font-size:12px;color:var(--muted)" id="quizProgress">Q 1/20</div>
+      </div>
+      <div class="fc-progress"><div class="fc-progress-fill" id="quizProgressFill" style="width:0%"></div></div>
+      <div id="quizQuestion"></div>
+      <div id="quizNav" style="display:flex;justify-content:center;gap:10px;margin-top:10px"></div>
+    </div>
+
+    <div id="quiz-results" style="display:none"></div>
+  </div>
+
+  <!-- ======== CHEAT SHEET TAB ======== -->
+  <div id="panel-cheat" class="panel">
+    <div class="card" style="margin-bottom:16px">
+      <h3>⚡ Lightning Reference</h3>
+      <p style="font-size:12px;color:var(--muted);margin-top:4px">Everything you need to know — at a glance</p>
+    </div>
+
+    <div class="section-header"><div class="section-dot" style="background:var(--accent1)"></div><h2>Macromolecules Quick Reference</h2></div>
+    <div class="cheat-grid" id="cheatMacro"></div>
+
+    <div class="section-header"><div class="section-dot" style="background:var(--accent2)"></div><h2>Digestive System Quick Reference</h2></div>
+    <div class="cheat-grid" id="cheatDigest"></div>
+
+    <div class="section-header"><div class="section-dot" style="background:var(--accent3)"></div><h2>Respiratory System Quick Reference</h2></div>
+    <div class="cheat-grid" id="cheatResp"></div>
+
+    <div class="section-header"><div class="section-dot" style="background:var(--accent4)"></div><h2>Disorders Quick Reference</h2></div>
+    <div class="cheat-grid" id="cheatDisorders"></div>
+  </div>
+
+</div><!-- /app -->
+
+<script>
+// ============ DATA ============
+
+const FLASHCARDS = [
+  // MACROMOLECULES
+  {cat:'Macromolecules', q:'What are the 4 major biological macromolecules?', a:'Carbohydrates, Lipids (Fats), Proteins, and Nucleic Acids (DNA & RNA)'},
+  {cat:'Macromolecules', q:'What is the monomer (building block) of carbohydrates?', a:'Monosaccharides (simple sugars) — e.g., glucose, fructose, galactose'},
+  {cat:'Macromolecules', q:'What is the monomer of proteins?', a:'Amino acids — joined by peptide bonds to form polypeptides'},
+  {cat:'Macromolecules', q:'What is the monomer of nucleic acids?', a:'Nucleotides — made of a phosphate group, a sugar (deoxyribose/ribose), and a nitrogenous base'},
+  {cat:'Macromolecules', q:'What is the monomer of lipids?', a:'Glycerol + 3 fatty acids (triglycerides) — lipids do not form polymers like other macromolecules'},
+  {cat:'Macromolecules', q:'How much more energy do fats store compared to carbohydrates?', a:'Fats store TWICE the energy of carbohydrates per gram'},
+  {cat:'Macromolecules', q:'What are the 3 types of polysaccharides and their functions?', a:'Starch (energy storage in plants), Glycogen (energy storage in animals), Cellulose (structural in plant cell walls — indigestible by humans)'},
+  {cat:'Macromolecules', q:'How many amino acids exist, and how many are essential?', a:'20 total amino acids; 8 are ESSENTIAL (must be obtained from diet — body cannot make them)'},
+  {cat:'Macromolecules', q:'What is denaturation of a protein?', a:'When the 3D shape of a protein changes due to heat, changes in pH, or chemicals. The protein can no longer function.'},
+  {cat:'Macromolecules', q:'What are the DNA base pairs?', a:'Adenine (A) pairs with Thymine (T); Guanine (G) pairs with Cytosine (C). Held together by hydrogen bonds.'},
+  {cat:'Macromolecules', q:'How does RNA differ from DNA?', a:'RNA is single-stranded; uses Uracil (U) instead of Thymine; ribose sugar instead of deoxyribose; found outside nucleus'},
+  {cat:'Macromolecules', q:'What is the role of mRNA?', a:'Messenger RNA carries genetic instructions from DNA (in nucleus) to ribosomes (in cytoplasm) where proteins are assembled'},
+  {cat:'Macromolecules', q:'How many base pairs are needed to code for one amino acid?', a:'3 base pairs = 1 codon = codes for 1 amino acid. Human genome has >3 billion base pairs and 30,000–36,000 genes.'},
+  {cat:'Macromolecules', q:'What are saturated vs. unsaturated fats?', a:'Saturated = solid at room temp, animal sources, associated with artery blockage. Unsaturated = liquid at room temp, plant/fish sources, healthier for cardiovascular system.'},
+  {cat:'Macromolecules', q:'What functions do proteins serve in the body?', a:'Enzymes, structural support, hormones (insulin), antibodies, muscle contraction (actin/myosin), transport (hemoglobin), cell membrane control'},
+  // DIGESTIVE
+  {cat:'Digestive', q:'What is the difference between mechanical and chemical digestion?', a:'Mechanical = physical breakdown (chewing, churning). Chemical = enzyme-based breakdown of macromolecules into monomers.'},
+  {cat:'Digestive', q:'What enzyme in saliva begins carbohydrate digestion?', a:'Salivary amylase — breaks starch into maltose. Digestion begins in the MOUTH.'},
+  {cat:'Digestive', q:'What is peristalsis?', a:'Rhythmic, wave-like contractions of smooth muscle that push food through the digestive tract (esophagus → anus)'},
+  {cat:'Digestive', q:'What is bolus vs. chyme vs. feces?', a:'Bolus = moistened food ball in mouth/esophagus. Chyme = semi-liquid mix of food + stomach acid. Feces = undigested material + bacteria + dead cells.'},
+  {cat:'Digestive', q:'What are the 3 sections of the small intestine?', a:'Duodenum (first ~25 cm; where bile & pancreatic juice enter), Jejunum (middle, absorption), Ileum (final section, absorbs B12 & bile salts)'},
+  {cat:'Digestive', q:'What are villi and microvilli? Why are they important?', a:'Finger-like projections (villi) and tiny projections on villi cells (microvilli/brush border) in small intestine. Dramatically increase surface area for nutrient absorption.'},
+  {cat:'Digestive', q:'What is the role of the liver in digestion?', a:'Produces BILE (emulsifies fats), stores glycogen, detoxifies blood, produces blood proteins. Bile is stored in the GALLBLADDER.'},
+  {cat:'Digestive', q:'What does the pancreas produce for digestion?', a:'Pancreatic juice: bicarbonate (neutralizes stomach acid), amylase (carbs), trypsin & chymotrypsin (proteins), lipase (fats). Also produces insulin & glucagon (hormones).'},
+  {cat:'Digestive', q:'What is the pH of the stomach and why?', a:'pH 1.5–3.5 (very acidic). HCl kills bacteria, activates pepsin. Mucus lining protects stomach wall from digesting itself.'},
+  {cat:'Digestive', q:'What is the role of the large intestine?', a:'Absorbs water, minerals, and vitamins from remaining material. Compacts waste into feces. Bacteria produce vitamins (K, B).'},
+  {cat:'Digestive', q:'How are fats absorbed differently from glucose and amino acids?', a:'Fats → lacteals (lymphatic vessels) in villi → lymphatic system → bloodstream. Glucose & amino acids → capillaries → portal vein → liver → blood.'},
+  {cat:'Digestive', q:'What hormone does the stomach produce and what does it do?', a:'Gastrin — stimulates production of HCl and pepsin in the stomach. Enterogastrone (from small intestine) slows stomach activity.'},
+  {cat:'Digestive', q:'What is an endoscope and what can it be used for?', a:'Flexible tube with camera inserted into GI tract. Used to diagnose ulcers, polyps, cancer; remove polyps; stop bleeding; take biopsies — without surgery.'},
+  {cat:'Digestive', q:'What are the 3 types of diabetes?', a:'Type 1 (autoimmune, no insulin, requires injections), Type 2 (insulin resistance, lifestyle-related), Gestational (during pregnancy, usually temporary)'},
+  {cat:'Digestive', q:'Where does fat digestion begin and what helps it?', a:'Small intestine (duodenum). Bile from gallbladder emulsifies fat into small droplets. Pancreatic lipase then breaks it down into glycerol + fatty acids.'},
+  // RESPIRATORY
+  {cat:'Respiratory', q:'What are the 3 processes of respiration?', a:'1. Breathing (Ventilation) — air movement. 2. Gas Exchange (external + internal). 3. Cellular Respiration (O₂ + nutrients → Energy + CO₂ + H₂O)'},
+  {cat:'Respiratory', q:'What happens at the alveoli?', a:'Gas exchange: O₂ diffuses from air into blood; CO₂ diffuses from blood into air sacs. 150 million alveoli per lung; surface area = 40× your skin.'},
+  {cat:'Respiratory', q:'What is the role of the epiglottis?', a:'Flap of tissue that covers the trachea during swallowing to prevent food from entering the lungs. If food enters, cough reflex removes it.'},
+  {cat:'Respiratory', q:'What is the role of the trachea and how is it structured?', a:'The windpipe — carries air between pharynx and bronchi. Reinforced by C-shaped cartilage rings; lined with ciliated mucus-secreting cells.'},
+  {cat:'Respiratory', q:'What are goblet cells and what is the bronchiole escalator?', a:'Goblet cells produce mucus that lines the airways. Cilia sweep mucus (with trapped bacteria, dust, pollen) up and out of the lungs — called the bronchiole escalator.'},
+  {cat:'Respiratory', q:'What happens to the diaphragm during inhalation?', a:'Diaphragm CONTRACTS → flattens and moves downward → chest cavity volume increases → air pressure drops → air rushes in'},
+  {cat:'Respiratory', q:'What happens to the diaphragm during exhalation?', a:'Diaphragm RELAXES → returns to dome shape → moves upward → chest cavity volume decreases → air is pushed out'},
+  {cat:'Respiratory', q:'What is the role of intercostal muscles in breathing?', a:'External intercostals: contract during inhale → rib cage up & out (increase volume). Internal intercostals: contract during extreme exercise → rib cage down (force exhale).'},
+  {cat:'Respiratory', q:'What is the pleural membrane?', a:'Thin, fluid-filled membrane surrounding each lung, continuous with chest cavity lining. Fluid reduces friction between lungs and chest wall during breathing.'},
+  {cat:'Respiratory', q:'Describe the path of air from nostrils to alveoli', a:'Nasal cavity → Pharynx → Larynx → Trachea → Bronchi → Bronchioles → Alveoli'},
+  {cat:'Respiratory', q:'What causes emphysema and what happens?', a:'Caused primarily by smoking. Alveolar walls break down → large air pockets → reduced surface area for gas exchange → severe shortness of breath. Irreversible.'},
+  {cat:'Respiratory', q:'What is cystic fibrosis?', a:'Genetic disorder (autosomal recessive, CFTR mutation) causing thick, sticky mucus in lungs and digestive tract. Leads to repeated infections. Treated with chest physiotherapy and enzyme supplements.'},
+  {cat:'Respiratory', q:'What is asthma?', a:'Chronic condition where bronchioles become inflamed and spasm in response to triggers (allergens, exercise). Causes wheezing, shortness of breath. Treated with bronchodilator inhalers.'},
+  {cat:'Respiratory', q:'What is external vs. internal respiration?', a:'External: gas exchange at alveoli (O₂ atmosphere → blood; CO₂ blood → atmosphere). Internal: gas exchange at cells (O₂ blood → cells; CO₂ cells → blood).'},
+  {cat:'Respiratory', q:'What is bronchoscopy and what is it used for?', a:'Insertion of a flexible camera tube (bronchoscope) through the airway to visualize bronchi; used to diagnose tumors, infections, remove blockages, and take biopsies.'},
+  // DISORDERS
+  {cat:'Disorders', q:'What is a peptic ulcer and what causes it?', a:'A sore in the lining of the stomach or duodenum. Caused by H. pylori bacteria or overuse of NSAIDs. Treated with antibiotics + acid-reducing medications.'},
+  {cat:'Disorders', q:'What is the difference between Crohn\'s disease and ulcerative colitis?', a:'Both are IBD. Crohn\'s can affect any part of GI tract (especially ileum). Ulcerative colitis affects ONLY the colon and rectum. Both are autoimmune.'},
+  {cat:'Disorders', q:'What is cirrhosis of the liver?', a:'Scarring (fibrosis) of liver tissue replacing healthy cells. Caused by chronic alcohol use or viral hepatitis. Symptoms: jaundice, fluid buildup, easy bleeding. No cure — manage symptoms.'},
+  {cat:'Disorders', q:'What is hepatitis?', a:'Inflammation of the liver. Types A, B, C (viral); can also be from alcohol. Symptoms: jaundice, fatigue, abdominal pain. Vaccines exist for Hep A & B; antivirals for Hep C.'},
+  {cat:'Disorders', q:'How does the insulin pump help Type 1 diabetics?', a:'Delivers continuous subcutaneous insulin mimicking natural pancreatic release; can also deliver meal boluses. Provides much better blood sugar control vs. multiple daily injections and improves quality of life.'},
+];
+
+const QUIZ_QUESTIONS = [
+  // MACROMOLECULES (15)
+  {cat:'macro', q:'Which macromolecule serves as the primary energy source for cells?', opts:['Proteins','Lipids','Carbohydrates','Nucleic Acids'], ans:2, exp:'Carbohydrates are the primary energy source. Glucose (monosaccharide) is directly used in cellular respiration.'},
+  {cat:'macro', q:'What is the monomer of proteins?', opts:['Nucleotide','Fatty acid','Glucose','Amino acid'], ans:3, exp:'Proteins are polymers of amino acids linked by peptide bonds to form polypeptide chains.'},
+  {cat:'macro', q:'Which polysaccharide is used for energy storage in animals?', opts:['Starch','Cellulose','Glycogen','Sucrose'], ans:2, exp:'Glycogen is stored in the liver and muscle cells of animals. Starch is the plant storage polysaccharide.'},
+  {cat:'macro', q:'How many essential amino acids must humans obtain from food?', opts:['8','12','16','20'], ans:0, exp:'There are 20 amino acids total, but 8 are essential — the body cannot synthesize them and they must come from diet.'},
+  {cat:'macro', q:'What base in RNA replaces Thymine found in DNA?', opts:['Adenine','Guanine','Cytosine','Uracil'], ans:3, exp:'In RNA, Uracil (U) replaces Thymine (T). Also, RNA is single-stranded and bases are not paired.'},
+  {cat:'macro', q:'What does denaturation of a protein mean?', opts:['It gains more amino acids','Its 3D shape changes and it loses function','It becomes a carbohydrate','Its peptide bonds break completely'], ans:1, exp:'Denaturation changes the protein\'s 3D shape due to heat, pH changes, or chemicals. Shape = function, so denatured proteins cannot work.'},
+  {cat:'macro', q:'What are the base pairing rules for DNA?', opts:['A-G, T-C','A-C, G-T','A-T, G-C','A-U, G-C'], ans:2, exp:'In DNA: Adenine (A) pairs with Thymine (T), Guanine (G) pairs with Cytosine (C). Held by hydrogen bonds.'},
+  {cat:'macro', q:'What is the role of mRNA?', opts:['Stores hereditary information permanently','Carries genetic code from DNA to ribosomes','Forms the cell membrane','Breaks down proteins'], ans:1, exp:'mRNA (messenger RNA) carries the genetic instructions from DNA in the nucleus out to ribosomes in the cytoplasm, where proteins are built.'},
+  {cat:'macro', q:'How many base pairs code for one amino acid?', opts:['1','2','3','4'], ans:2, exp:'3 base pairs = 1 codon, and each codon codes for exactly 1 amino acid. With 4 bases and 3-base codons, there are 64 possible codons for 20 amino acids.'},
+  {cat:'macro', q:'Which macromolecule makes up the structural component of cell membranes?', opts:['Carbohydrates','Proteins','Lipids (phospholipids)','Nucleic acids'], ans:2, exp:'The cell membrane is made of a phospholipid bilayer. Lipids are both energy storage molecules AND structural components of membranes.'},
+  {cat:'macro', q:'Fats store approximately how much more energy than carbohydrates?', opts:['Same amount','1.5×','2×','3×'], ans:2, exp:'Fats store TWICE the energy per gram compared to carbohydrates, making them excellent long-term energy storage molecules.'},
+  {cat:'macro', q:'What is the smallest unit (monomer) of carbohydrates?', opts:['Amino acid','Fatty acid','Monosaccharide','Nucleotide'], ans:2, exp:'Monosaccharides are the simplest carbohydrates. Glucose is the most important monosaccharide — the main fuel for cellular respiration.'},
+  {cat:'macro', q:'What structural difference distinguishes saturated from unsaturated fats?', opts:['Number of carbon atoms','Presence of double bonds in fatty acid chains','Type of sugar attached','Number of phosphate groups'], ans:1, exp:'Saturated fats have no double bonds (fully saturated with H atoms) → solid at room temp. Unsaturated fats have one or more double bonds → liquid at room temp.'},
+  {cat:'macro', q:'Which vitamin category is often found as part of complex chemicals helping in chemical reactions?', opts:['Fats','Minerals & Vitamins','Cellulose','Cholesterol'], ans:1, exp:'Vitamins and minerals are micronutrients that often serve as cofactors or components of enzymes, facilitating chemical reactions in the body.'},
+  {cat:'macro', q:'What are nucleotides made of?', opts:['Amino acids + water','Glycerol + fatty acids','Phosphate + sugar + nitrogenous base','Monosaccharides only'], ans:2, exp:'Each nucleotide consists of 3 parts: a phosphate group (P), a pentose sugar (deoxyribose in DNA, ribose in RNA), and a nitrogenous base (A, T/U, G, or C).'},
+  // DIGESTIVE (20)
+  {cat:'digest', q:'Where does the chemical digestion of carbohydrates begin?', opts:['Stomach','Small intestine','Mouth','Large intestine'], ans:2, exp:'Salivary amylase in the mouth begins breaking starch into maltose. This is why crackers taste sweet after chewing for a while!'},
+  {cat:'digest', q:'What enzyme in the stomach begins protein digestion?', opts:['Amylase','Lipase','Pepsin','Trypsin'], ans:2, exp:'Pepsin is activated by HCl in the stomach (pH 2) and breaks proteins into smaller polypeptides. Pepsin only works in the acidic stomach environment.'},
+  {cat:'digest', q:'Where is the MAJOR site of nutrient absorption?', opts:['Mouth','Stomach','Small intestine','Large intestine'], ans:2, exp:'The small intestine is the major site of both chemical digestion AND nutrient absorption. Villi and microvilli create an enormous surface area.'},
+  {cat:'digest', q:'What is the function of bile?', opts:['Digests proteins','Emulsifies (breaks up) fat into small droplets','Neutralizes stomach acid','Absorbs water'], ans:1, exp:'Bile acts like soap — it emulsifies fat into small droplets, increasing the surface area for lipase to work on. Bile is made in the liver and stored in the gallbladder.'},
+  {cat:'digest', q:'Which organ produces insulin AND digestive enzymes?', opts:['Liver','Gallbladder','Stomach','Pancreas'], ans:3, exp:'The pancreas has two roles: produces digestive enzymes (amylase, trypsin, lipase) AND hormones (insulin, glucagon) for blood glucose regulation.'},
+  {cat:'digest', q:'What is peristalsis?', opts:['Enzyme secretion','Stomach acid production','Wave-like muscle contractions moving food through GI tract','Absorption of nutrients into blood'], ans:2, exp:'Peristalsis is the rhythmic contraction of smooth muscle along the digestive tract. It moves food from esophagus to anus continuously.'},
+  {cat:'digest', q:'Which part of the small intestine first receives chyme from the stomach?', opts:['Ileum','Jejunum','Duodenum','Cecum'], ans:2, exp:'The duodenum is the first section (~25cm) of the small intestine. Bile (from gallbladder) and pancreatic juice enter here to neutralize acid and begin further digestion.'},
+  {cat:'digest', q:'Why is the pH of the stomach so acidic (pH ~2)?', opts:['To denature bile','To activate pepsin and kill bacteria','To absorb carbohydrates','To neutralize food from the esophagus'], ans:1, exp:'HCl serves 2 key purposes: it activates pepsinogen into active pepsin (protein enzyme), and it kills most bacteria in food. Stomach mucus protects the lining.'},
+  {cat:'digest', q:'How are fatty acids absorbed differently from glucose?', opts:['Via the portal vein','Via the lymphatic system (lacteals)','Directly through the stomach wall','Via the large intestine'], ans:1, exp:'Fatty acids and glycerol are reassembled into triglycerides, then absorbed by lacteals (lymph vessels) in villi → lymphatic system → bloodstream. Glucose/amino acids go directly to capillaries.'},
+  {cat:'digest', q:'What is chyme?', opts:['Ball of food in the esophagus','Semi-liquid acidic mixture in stomach/small intestine','Waste product in large intestine','Enzyme produced by pancreas'], ans:1, exp:'Chyme is the thick, semi-liquid acidic mixture created when stomach acid and enzymes mix with mechanically churned food. It slowly passes into the small intestine.'},
+  {cat:'digest', q:'What does the large intestine primarily absorb?', opts:['Proteins','Carbohydrates','Fats','Water and minerals'], ans:3, exp:'The large intestine (colon) absorbs water, minerals, and some vitamins produced by gut bacteria. It converts liquid chyme into solid feces.'},
+  {cat:'digest', q:'What causes a peptic ulcer?', opts:['Too much fiber','H. pylori bacteria or NSAID overuse','Excess vitamin C','Overeating protein'], ans:1, exp:'Peptic ulcers are sores in the stomach/duodenal lining. Main causes: H. pylori bacterial infection (treatable with antibiotics) or overuse of NSAIDs (anti-inflammatory drugs).'},
+  {cat:'digest', q:'What is the difference between Crohn\'s disease and ulcerative colitis?', opts:["Crohn's is viral, colitis is bacterial","Crohn's affects any part of GI tract; colitis affects only colon/rectum","Crohn's is only in stomach; colitis is in small intestine","They are the same disease"], ans:1, exp:"Both are forms of IBD (Inflammatory Bowel Disease). Crohn's can affect any part of the GI tract (often terminal ileum). Ulcerative colitis only affects the colon and rectum."},
+  {cat:'digest', q:'What does an endoscope allow doctors to do?', opts:['Only take blood tests','Visualize and treat GI disorders without major surgery','Measure blood glucose','Check lung function'], ans:1, exp:'An endoscope is a flexible tube with a camera + tools inserted into the GI tract. It allows diagnosis AND treatment (remove polyps, biopsy, stop bleeding) without open surgery.'},
+  {cat:'digest', q:'How does the insulin pump help Type 1 diabetics vs. injections?', opts:['It eliminates the need for any insulin','It provides continuous subcutaneous insulin delivery, mimicking normal pancreas function','It cures diabetes permanently','It only works for Type 2 diabetics'], ans:1, exp:'The insulin pump delivers a constant basal insulin dose 24/7 plus bolus doses before meals, much better mimicking a healthy pancreas than multiple daily injections.'},
+  {cat:'digest', q:'What is cirrhosis?', opts:['Inflammation of the stomach','Scarring of liver tissue replacing healthy cells','Infection of the pancreas','Blockage of the small intestine'], ans:1, exp:'Cirrhosis is irreversible liver scarring (fibrosis) where scar tissue replaces healthy liver cells. Main causes: chronic alcohol abuse and viral hepatitis. No cure.'},
+  {cat:'digest', q:'What is the function of the appendix in humans?', opts:['Digests cellulose','Produces bile','Absorbs fats','Vestigial organ attached to cecum — no known function in humans'], ans:3, exp:'In humans, the appendix appears to be vestigial (leftover from evolution). Herbivore ancestors used a similar structure to ferment plant material.'},
+  {cat:'digest', q:'Why do herbivores have longer digestive tracts than carnivores?', opts:['They eat more food overall','Cellulose is harder to digest and requires more fermentation time','Their hearts are larger','They absorb more water'], ans:1, exp:'Plant material (especially cellulose) is much harder to break down than animal protein. Herbivores need a longer GI tract and symbiotic bacteria to ferment plant matter.'},
+  {cat:'digest', q:'What neutralizes stomach acid as chyme enters the small intestine?', opts:['Bile from liver','Bicarbonate from pancreatic juice','Saliva from salivary glands','Gastrin hormone'], ans:1, exp:'Pancreatic juice contains sodium bicarbonate (NaHCO₃) which neutralizes the acidic chyme, raising pH to ~7-8 — the optimal range for intestinal enzymes.'},
+  {cat:'digest', q:'What is hepatitis and what types exist?', opts:['Liver cancer','Inflammation of the liver caused by viruses A, B, C or alcohol','Gallbladder stones','Pancreatic inflammation'], ans:1, exp:'Hepatitis = liver inflammation. Types A & B have vaccines; Hep C treated with antivirals. Symptoms include jaundice (yellowing of skin/eyes), fatigue, and abdominal pain.'},
+  // RESPIRATORY (15)
+  {cat:'resp', q:'Which structure prevents food from entering the trachea during swallowing?', opts:['Uvula','Epiglottis','Larynx','Pharynx'], ans:1, exp:'The epiglottis is a flap of cartilage that covers the trachea opening when you swallow. If food enters, the cough reflex is triggered to remove it.'},
+  {cat:'resp', q:'What is the PRIMARY site of gas exchange in the respiratory system?', opts:['Trachea','Bronchi','Bronchioles','Alveoli'], ans:3, exp:'Alveoli are the tiny air sacs at the end of bronchioles. Their thin walls (single cell layer) and vast surface area (40× skin) allow rapid O₂/CO₂ diffusion with capillary blood.'},
+  {cat:'resp', q:'What happens to the diaphragm during INHALATION?', opts:['Relaxes and rises','Contracts and flattens downward','Contracts and rises upward','Does not move'], ans:1, exp:'During inhalation: diaphragm CONTRACTS → flattens and moves DOWN → increases chest cavity volume → decreases air pressure → air rushes in (low to high pressure).'},
+  {cat:'resp', q:'What causes emphysema?', opts:['Bacterial lung infection','Alveolar walls break down (mainly from smoking)','Excess mucus production','Autoimmune attack on bronchioles'], ans:1, exp:'Emphysema (mainly from smoking) destroys alveolar walls, creating large air pockets. Less surface area = less gas exchange = severe shortness of breath. It\'s irreversible.'},
+  {cat:'resp', q:'What is the bronchiole escalator?', opts:['Movement of air through bronchioles','Mucus + cilia system sweeping debris out of airways','Peristalsis in bronchi','Dilation of bronchioles during exercise'], ans:1, exp:'Goblet cells produce sticky mucus that traps bacteria, dust, and pollen. Cilia on bronchiole cells beat upward, moving the mucus (and trapped particles) up to be swallowed or expelled.'},
+  {cat:'resp', q:'What is cystic fibrosis caused by?', opts:['Viral infection','Smoking','Genetic mutation (CFTR gene) causing abnormally thick mucus','Autoimmune destruction of alveoli'], ans:2, exp:'CF is an autosomal recessive genetic disorder. The mutated CFTR protein causes thick, sticky mucus to build up in lungs and digestive tract, leading to repeated infections.'},
+  {cat:'resp', q:'What is the function of the pleural membrane?', opts:['Produces mucus','Exchanges gases','Reduces friction between lungs and chest wall during breathing','Filters air entering the lungs'], ans:2, exp:'The pleural membranes are fluid-filled sacs surrounding each lung. The fluid lubricates the lung surfaces, reducing friction against the chest wall during breathing movements.'},
+  {cat:'resp', q:'What is external respiration vs. internal respiration?', opts:['Breathing in vs. breathing out','Gas exchange at alveoli vs. gas exchange at body cells','Inhalation vs. exhalation','Conscious vs. automatic breathing'], ans:1, exp:'External = gas exchange at alveoli (O₂ from air → blood, CO₂ from blood → air). Internal = gas exchange at tissue cells (O₂ from blood → cells, CO₂ from cells → blood).'},
+  {cat:'resp', q:'What is asthma and how is it treated?', opts:['Permanent destruction of alveoli; treated with oxygen','Bronchiole inflammation/spasm triggered by allergens; treated with bronchodilator inhalers','A bacterial infection; treated with antibiotics','A genetic disorder; no treatment'], ans:1, exp:'In asthma, triggers (allergens, cold air, exercise) cause bronchiole inflammation and spasm, narrowing airways. Bronchodilator inhalers relax bronchiole smooth muscle to open airways.'},
+  {cat:'resp', q:'How many alveoli are in each lung, and what is their total surface area equivalent to?', opts:['1 million; equals your palm','150 million; equals 40× your skin','50 million; equals your entire skin area','300 million; equals a tennis court'], ans:1, exp:'Each lung has ~150 million alveoli. The total surface area of both lungs is approximately 40× the surface area of your skin! This allows massive gas exchange capacity.'},
+  {cat:'resp', q:'What are the three processes included in respiration?', opts:['Inhalation, gas exchange, exhalation','Breathing, gas exchange, cellular respiration','Inspiration, peristalsis, diffusion','Ventilation, diffusion, osmosis'], ans:1, exp:'Respiration includes: (1) Breathing/ventilation — movement of air, (2) Gas exchange — O₂/CO₂ diffusion at alveoli or cells, (3) Cellular respiration — O₂ + nutrients → energy in mitochondria.'},
+  {cat:'resp', q:'What reinforces the trachea to keep it open?', opts:['Elastic ligaments','Smooth muscle rings','C-shaped cartilage rings','Bone tissue'], ans:2, exp:'The trachea is held open by incomplete C-shaped rings of cartilage (the opening of the C faces the esophagus, allowing the esophagus to expand when swallowing food).'},
+  {cat:'resp', q:'Lung cancer is primarily caused by which carcinogen?', opts:['Air pollution alone','Genetic predisposition','Cigarette smoke (and other carcinogens like asbestos)','Bacterial infection'], ans:2, exp:'Cigarette smoke is the #1 cause of lung cancer. It contains carcinogens (cancer-causing chemicals) that mutate lung cell DNA. It\'s the leading cause of cancer death.'},
+  {cat:'resp', q:'What does the larynx contain that produces sound?', opts:['Air sacs','Vocal cords (2 thin elastic bands)','Cilia','Cartilage plates'], ans:1, exp:'The larynx (voice box) contains 2 thin elastic ligaments called vocal cords. Air passing through causes them to vibrate; changing cord tension changes the pitch of sound.'},
+  {cat:'resp', q:'What is bronchoscopy used to diagnose or treat?', opts:['Only digestive disorders','Airway tumors, infections, blockages; allows biopsy and treatment via camera-equipped tube','Only heart conditions','Skin disorders related to respiratory disease'], ans:1, exp:'A bronchoscope is inserted through the airway to directly visualize the bronchi. Doctors can diagnose tumors, infections, and blockages, as well as take biopsies and remove foreign objects.'},
+];
+
+// ============ STATE ============
+let currentCards = [...FLASHCARDS];
+let cardIndex = 0;
+let masteredSet = new Set();
+let isFlipped = false;
+let activeCategory = 'All';
+
+let quizQuestions = [];
+let quizIndex = 0;
+let quizScore = 0;
+let quizAnswered = false;
+let missedQuestions = [];
+
+// ============ TABS ============
+function showTab(id) {
+  document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+  document.getElementById('panel-' + id).classList.add('active');
+  event.target.classList.add('active');
+  if (id === 'flash') initFlashcards();
+  if (id === 'cheat') initCheatSheet();
+}
+
+// ============ FLASHCARDS ============
+function initFlashcards() {
+  // Build category filter
+  const cats = ['All', ...new Set(FLASHCARDS.map(c => c.cat))];
+  const filter = document.getElementById('fcCatFilter');
+  if (!filter.children.length) {
+    cats.forEach(cat => {
+      const btn = document.createElement('button');
+      btn.className = 'fc-cat-btn' + (cat === 'All' ? ' active' : '');
+      btn.textContent = cat;
+      btn.onclick = () => {
+        activeCategory = cat;
+        filter.querySelectorAll('.fc-cat-btn').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        currentCards = cat === 'All' ? [...FLASHCARDS] : FLASHCARDS.filter(c => c.cat === cat);
+        cardIndex = 0; masteredSet.clear(); isFlipped = false;
+        renderCard();
+      };
+      filter.appendChild(btn);
+    });
+    renderCard();
+  }
+}
+
+function renderCard() {
+  const fc = currentCards[cardIndex];
+  document.getElementById('flashcard').classList.remove('flipped');
+  isFlipped = false;
+  setTimeout(() => {
+    document.getElementById('fcCatLabel').textContent = fc.cat.toUpperCase();
+    document.getElementById('fcQuestion').textContent = fc.q;
+    document.getElementById('fcAnswer').textContent = fc.a;
+    document.getElementById('fcCounter').textContent = `Card ${cardIndex + 1} / ${currentCards.length}`;
+    document.getElementById('fcProgressFill').style.width = ((cardIndex + 1) / currentCards.length * 100) + '%';
+    const m = masteredSet.size;
+    document.getElementById('fcMastered').textContent = m > 0 ? `✓ ${m} mastered  ·  ${currentCards.length - m} remaining` : '';
+  }, 50);
+}
+
+function flipCard() {
+  const fc = document.getElementById('flashcard');
+  isFlipped = !isFlipped;
+  fc.classList.toggle('flipped', isFlipped);
+}
+function nextCard() {
+  cardIndex = (cardIndex + 1) % currentCards.length;
+  renderCard();
+}
+function prevCard() {
+  cardIndex = (cardIndex - 1 + currentCards.length) % currentCards.length;
+  renderCard();
+}
+function markCard(mastered) {
+  if (mastered) masteredSet.add(cardIndex);
+  else masteredSet.delete(cardIndex);
+  nextCard();
+}
+function shuffleCards() {
+  for (let i = currentCards.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [currentCards[i], currentCards[j]] = [currentCards[j], currentCards[i]];
+  }
+  cardIndex = 0; masteredSet.clear();
+  renderCard();
+}
+function resetCards() {
+  currentCards = activeCategory === 'All' ? [...FLASHCARDS] : FLASHCARDS.filter(c => c.cat === activeCategory);
+  cardIndex = 0; masteredSet.clear();
+  renderCard();
+}
+
+// ============ QUIZ ============
+function startQuiz(filter, count) {
+  let pool = filter === 'all' ? QUIZ_QUESTIONS :
+    QUIZ_QUESTIONS.filter(q => q.cat === filter);
+  // shuffle
+  pool = [...pool].sort(() => Math.random() - 0.5);
+  quizQuestions = pool.slice(0, Math.min(count, pool.length));
+  quizIndex = 0; quizScore = 0; missedQuestions = [];
+  document.getElementById('quiz-start').style.display = 'none';
+  document.getElementById('quiz-results').style.display = 'none';
+  document.getElementById('quiz-active').style.display = 'block';
+  renderQuestion();
+}
+
+function renderQuestion() {
+  if (quizIndex >= quizQuestions.length) { showResults(); return; }
+  const q = quizQuestions[quizIndex];
+  quizAnswered = false;
+  document.getElementById('quizScore').textContent = `Score: ${quizScore}/${quizIndex}`;
+  document.getElementById('quizProgress').textContent = `Q ${quizIndex + 1}/${quizQuestions.length}`;
+  document.getElementById('quizProgressFill').style.width = (quizIndex / quizQuestions.length * 100) + '%';
+
+  const cats = {macro:'🧬 Macromolecules', digest:'🫄 Digestive System', resp:'🫁 Respiratory System'};
+  let html = `<div class="question-card">
+    <div class="q-num">${cats[q.cat] || ''} · QUESTION ${quizIndex + 1}</div>
+    <div class="q-text">${q.q}</div>`;
+  q.opts.forEach((opt, i) => {
+    html += `<button class="option-btn" id="opt-${i}" onclick="selectAnswer(${i})">${String.fromCharCode(65+i)}. ${opt}</button>`;
+  });
+  html += `<div class="explanation" id="explanation">💡 ${q.exp}</div></div>`;
+  document.getElementById('quizQuestion').innerHTML = html;
+  document.getElementById('quizNav').innerHTML = '';
+}
+
+function selectAnswer(idx) {
+  if (quizAnswered) return;
+  quizAnswered = true;
+  const q = quizQuestions[quizIndex];
+  const btns = document.querySelectorAll('.option-btn');
+  btns.forEach(b => b.disabled = true);
+  btns[q.ans].classList.add('correct');
+  if (idx === q.ans) {
+    quizScore++;
+  } else {
+    btns[idx].classList.add('wrong');
+    missedQuestions.push({ q: q.q, correct: q.opts[q.ans], exp: q.exp });
+  }
+  document.getElementById('explanation').classList.add('show');
+  document.getElementById('quizNav').innerHTML = `<button class="btn btn-primary" onclick="nextQuestion()">${quizIndex + 1 < quizQuestions.length ? 'Next Question →' : 'See Results 🏆'}</button>`;
+}
+
+function nextQuestion() { quizIndex++; renderQuestion(); }
+
+function showResults() {
+  document.getElementById('quiz-active').style.display = 'none';
+  document.getElementById('quiz-results').style.display = 'block';
+  const pct = Math.round(quizScore / quizQuestions.length * 100);
+  const grade = pct >= 90 ? '🏆 Excellent!' : pct >= 75 ? '👍 Good Work!' : pct >= 60 ? '📚 Keep Studying' : '💪 Review Needed';
+  let missedHTML = '';
+  if (missedQuestions.length > 0) {
+    missedHTML = `<div class="missed-list"><h3 style="font-size:14px;margin-bottom:10px;color:var(--wrong)">Review These:</h3>`;
+    missedQuestions.forEach(m => {
+      missedHTML += `<div class="missed-item"><strong>Q: ${m.q}</strong>✓ ${m.correct}<br><em style="color:var(--muted)">${m.exp}</em></div>`;
+    });
+    missedHTML += '</div>';
+  }
+  document.getElementById('quiz-results').innerHTML = `
+    <div class="results-card">
+      <div class="big-score">${pct}%</div>
+      <div class="sub-text">${quizScore} / ${quizQuestions.length} correct · ${grade}</div>
+    </div>
+    ${missedHTML}
+    <div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:16px">
+      <button class="btn btn-primary" onclick="startQuiz('all',50)">Try Again (50 Q)</button>
+      <button class="btn btn-secondary" onclick="document.getElementById('quiz-start').style.display='block';document.getElementById('quiz-results').style.display='none'">Choose Mode</button>
+    </div>`;
+}
+
+// ============ CHEAT SHEET ============
+function initCheatSheet() {
+  const macroItems = [
+    {term:'Carbohydrate monomer', def:'Monosaccharide (glucose, fructose, galactose)'},
+    {term:'Protein monomer', def:'Amino acid — 20 total, 8 essential'},
+    {term:'Lipid monomer', def:'Glycerol + 3 fatty acids (triglyceride)'},
+    {term:'Nucleic acid monomer', def:'Nucleotide = phosphate + sugar + nitrogenous base'},
+    {term:'Starch vs Glycogen', def:'Starch = plant energy storage; Glycogen = animal energy storage (liver/muscle)'},
+    {term:'DNA base pairs', def:'A–T, G–C (hydrogen bonds)'},
+    {term:'RNA vs DNA', def:'RNA = single strand, uses Uracil, has ribose sugar; mRNA carries code to ribosomes'},
+    {term:'Denaturation', def:'Loss of protein 3D shape → loss of function (heat, pH, chemicals)'},
+    {term:'Fat energy', def:'Fats store 2× energy of carbohydrates per gram'},
+    {term:'Peptide bond', def:'Bond linking amino acids together in a protein chain'},
+  ];
+  const digestItems = [
+    {term:'Bolus → Chyme → Feces', def:'Bolus (mouth/esoph) → Chyme (stomach/SI) → Feces (large intestine)'},
+    {term:'Peristalsis', def:'Wave-like smooth muscle contractions moving food through GI tract'},
+    {term:'Salivary amylase', def:'Breaks starch → maltose; begins in MOUTH'},
+    {term:'Pepsin', def:'Protein enzyme in stomach; activated by HCl (pH ~2)'},
+    {term:'Bile', def:'Produced by LIVER, stored in GALLBLADDER; emulsifies fats in duodenum'},
+    {term:'Pancreatic juice', def:'Bicarbonate (neutralizes acid) + amylase + trypsin + lipase'},
+    {term:'Villi & microvilli', def:'Finger-like projections in SI; increase surface area for absorption'},
+    {term:'Lacteals', def:'Lymph vessels in villi; absorb fats → lymphatic system'},
+    {term:'Small intestine pH', def:'~7–8 (alkaline); maintained by pancreatic bicarbonate'},
+    {term:'Stomach pH', def:'~1.5–3.5 (very acidic); HCl activates pepsin + kills bacteria'},
+    {term:'Gastrin', def:'Hormone from stomach; stimulates HCl and pepsin production'},
+    {term:'Enterogastrone', def:'Hormone from small intestine; slows stomach activity'},
+  ];
+  const respItems = [
+    {term:'Alveoli', def:'Tiny air sacs; site of gas exchange; 150M/lung; surface area = 40× skin'},
+    {term:'Epiglottis', def:'Flap covering trachea during swallowing; prevents aspiration'},
+    {term:'Diaphragm inhale', def:'Contracts → flattens down → chest volume ↑ → air rushes in'},
+    {term:'Diaphragm exhale', def:'Relaxes → dome shape → chest volume ↓ → air forced out'},
+    {term:'Goblet cells', def:'Produce mucus to trap debris; bronchiole escalator (cilia sweep up)'},
+    {term:'External respiration', def:'O₂: air → blood; CO₂: blood → air (at alveoli)'},
+    {term:'Internal respiration', def:'O₂: blood → cells; CO₂: cells → blood'},
+    {term:'Cellular respiration', def:'O₂ + Nutrients → Energy + CO₂ + H₂O (mitochondria)'},
+    {term:'Pleural membrane', def:'Fluid-filled sac around each lung; reduces friction during breathing'},
+    {term:'Air path', def:'Nasal cavity → Pharynx → Larynx → Trachea → Bronchi → Bronchioles → Alveoli'},
+  ];
+  const disorderItems = [
+    {term:'Peptic Ulcer', def:'Sore in stomach/duodenum lining; H. pylori or NSAIDs; antibiotics + antacids'},
+    {term:"Crohn's Disease", def:'IBD affecting any part of GI tract; autoimmune; steroid treatment'},
+    {term:'Ulcerative Colitis', def:'IBD in colon/rectum only; bloody diarrhea; autoimmune; aminosalicylates'},
+    {term:'Cirrhosis', def:'Liver scarring (irreversible); chronic alcohol or hepatitis; manage symptoms'},
+    {term:'Hepatitis', def:'Liver inflammation; types A, B, C (viral) or alcohol; vaccines for A & B'},
+    {term:'Diabetes Type 1', def:'Autoimmune; no insulin produced; requires insulin pump or injections'},
+    {term:'Diabetes Type 2', def:'Insulin resistance; lifestyle-related; diet, exercise, oral meds'},
+    {term:'Emphysema', def:'Alveoli walls break down (smoking); irreversible; O₂ therapy'},
+    {term:'Asthma', def:'Bronchiole inflammation/spasm; allergen triggered; bronchodilator inhalers'},
+    {term:'Cystic Fibrosis', def:'CFTR gene mutation; thick mucus in lungs/GI; chest physiotherapy'},
+    {term:'Pneumonia', def:'Alveoli fill with fluid (infection); bacterial/viral/fungal; antibiotics'},
+    {term:'Lung Cancer', def:'Carcinogen (smoking) mutates lung cells; surgery/chemo/radiation'},
+  ];
+
+  function renderCheat(items, id) {
+    const container = document.getElementById(id);
+    if (container.children.length) return;
+    items.forEach(item => {
+      container.innerHTML += `<div class="cheat-item"><div class="term">${item.term}</div><div class="def">${item.def}</div></div>`;
+    });
+  }
+  renderCheat(macroItems, 'cheatMacro');
+  renderCheat(digestItems, 'cheatDigest');
+  renderCheat(respItems, 'cheatResp');
+  renderCheat(disorderItems, 'cheatDisorders');
+}
+
+// Initialize
+initFlashcards();
+</script>
+</body>
+</html>
